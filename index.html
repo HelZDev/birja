@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Закрытые сделки · Дашборд</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0b0f15;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .card {
+            max-width: 1320px;
+            width: 100%;
+            background: #131920;
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            padding: 28px 24px;
+            color: #eef2f6;
+            border: 1px solid #2a313c;
+        }
+
+        /* заголовок и навигация */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .header-section h1 {
+            font-size: 26px;
+            font-weight: 500;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #ffffff, #c0ccda);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .sensor-badge {
+            background: #1e2632;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 15px;
+            font-weight: 500;
+            color: #9aa9bb;
+            border: 1px solid #2f3a48;
+            box-shadow: inset 0 1px 2px rgba(255,255,255,0.03);
+        }
+
+        .sensor-badge i {
+            margin-right: 8px;
+            color: #3c84f7;
+        }
+
+        /* основная сетка */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 340px 1fr;
+            gap: 22px;
+        }
+
+        /* левая панель — история и фильтры */
+        .history-panel {
+            background: #0f151e;
+            border-radius: 24px;
+            padding: 18px 16px;
+            border: 1px solid #29313d;
+        }
+
+        .filter-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .filter-group {
+            background: #1a222d;
+            border-radius: 18px;
+            padding: 14px 16px;
+            border: 1px solid #2d3846;
+        }
+
+        .filter-group .title {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #778a9f;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .date-badge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .date-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .date-label {
+            min-width: 80px;
+            color: #b1c3d8;
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .tag-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: #262f3d;
+            color: #ccdae9;
+            padding: 6px 16px;
+            border-radius: 40px;
+            font-size: 14px;
+            border: 1px solid #3e4a5a;
+            transition: 0.2s;
+            cursor: default;
+        }
+
+        .tag.active {
+            background: #2b4b8c;
+            border-color: #5f8ef9;
+            color: white;
+        }
+
+        .history-row-detail {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1a212b;
+            padding: 14px 16px;
+            border-radius: 18px;
+            margin-top: 8px;
+            border-left: 4px solid #3c84f7;
+        }
+
+        .history-row-detail .left span {
+            display: block;
+            color: #8d9eb1;
+            font-size: 13px;
+        }
+
+        .history-row-detail .left strong {
+            font-size: 18px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .history-row-detail .right {
+            text-align: right;
+        }
+
+        .history-row-detail .right .profit {
+            color: #2bb67b;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .history-row-detail .right .rub {
+            color: #abbacf;
+            font-size: 13px;
+        }
+
+        .company-tag {
+            background: #1b2c3f;
+            color: #89b6ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 13px;
+            display: inline-block;
+            margin-top: 6px;
+        }
+
+        /* правая панель — карточка сделки и индикаторы */
+        .deal-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        /* верхние кнопки-фильтры (Кошелек, Валюта...) */
+        .button-strip {
+            background: #0f151e;
+            border-radius: 22px;
+            padding: 18px 20px;
+            border: 1px solid #29313d;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 24px;
+            align-items: center;
+        }
+
+        .filter-chip {
+            color: #b7c7dd;
+            font-size: 14px;
+            font-weight: 500;
+            background: #1d2733;
+            padding: 8px 18px;
+            border-radius: 40px;
+            border: 1px solid #314153;
+            white-space: nowrap;
+            transition: 0.15s;
+            cursor: default;
+        }
+
+        .filter-chip i {
+            margin-right: 8px;
+            color: #3c84f7;
+            opacity: 0.9;
+        }
+
+        /* индикаторы — основная карточка */
+        .indicators-card {
+            background: #0f151e;
+            border-radius: 28px;
+            border: 1px solid #2c3543;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: #1b2330;
+            padding: 18px 24px;
+            border-bottom: 1px solid #2e3a4a;
+        }
+
+        .card-header .title {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-header .title i {
+            color: #3c84f7;
+            background: #1f3147;
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .indicator-grid {
+            padding: 24px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px 16px;
+        }
+
+        .indicator-item {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .indicator-label {
+            font-size: 13px;
+            color: #7b8da2;
+            letter-spacing: 0.3px;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .indicator-value {
+            font-size: 18px;
+            font-weight: 600;
+            background: #1a222e;
+            padding: 10px 14px;
+            border-radius: 18px;
+            border: 1px solid #2c3848;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .value-accent {
+            color: #f0b34b;
+        }
+
+        .green {
+            color: #2bb67b;
+        }
+
+        .badge-small {
+            background: #252f3f;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #cbd8ed;
+        }
+
+        .double-row {
+            grid-column: span 2;
+            display: flex;
+            gap: 24px;
+        }
+
+        .profit-block {
+            background: #1b2533;
+            border-radius: 18px;
+            padding: 14px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            border: 1px solid #354153;
+        }
+
+        .profit-block .label {
+            color: #859bb3;
+        }
+
+        .profit-block .number {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .rub-secondary {
+            font-size: 15px;
+            color: #a0b4cc;
+            margin-left: 10px;
+        }
+
+        .id-row {
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #26303f;
+            padding: 16px 24px;
+            color: #7d91ab;
+            font-size: 15px;
+        }
+
+        .id-row span:last-child {
+            color: #e1efff;
+            font-weight: 500;
+        }
+
+        /* дополнительная информационная строка (ID ордера / Торговля №) */
+        .info-footer {
+            background: #0a1018;
+            border-radius: 18px;
+            padding: 16px 24px;
+            display: flex;
+            gap: 40px;
+            border: 1px solid #27313f;
+            color: #8fa2bc;
+        }
+
+        .info-footer div {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-footer i {
+            color: #3c84f7;
+            width: 20px;
+        }
+
+        hr {
+            border: 0.5px solid #28313f;
+            margin: 16px 0;
+        }
+
+        @media (max-width: 1000px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .indicator-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <!-- шапка: история / сенсор -->
+        <div class="header-section">
+            <h1><i class="fas fa-history" style="color:#3c84f7; margin-right: 12px;"></i>Закрытые сделки</h1>
+            <div class="sensor-badge"><i class="fas fa-sliders-h"></i> Сенсор · Сегодня 12:37</div>
+        </div>
+
+        <!-- основной контент -->
+        <div class="dashboard-grid">
+            <!-- левая панель: История (полностью соответствует описанию) -->
+            <div class="history-panel">
+                <div class="filter-group">
+                    <div class="title">Сенсор</div>
+                    <div class="date-badge-list">
+                        <!-- Сегодня / Все / Все / Все (как на изображении) -->
+                        <div class="date-item">
+                            <span class="date-label">Сегодня</span>
+                            <div class="tag-group">
+                                <span class="tag active">Все</span>
+                                <span class="tag">Все</span>
+                                <span class="tag">Все</span>
+                            </div>
+                        </div>
+                        <!-- Дата/Время / Направление / Актив / Результат -->
+                        <div class="date-item">
+                            <span class="date-label">Дата/Время</span>
+                            <div class="tag-group">
+                                <span class="tag">Направление</span>
+                                <span class="tag active">Актив</span>
+                                <span class="tag">Результат</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Сегодня / Покупка / +2 504.96 USD / Yandex (точь-в-точь как в примере) -->
+                <div class="history-row-detail">
+                    <div class="left">
+                        <span>Сегодня · Покупка</span>
+                        <strong>+2 504.96 USD</strong>
+                        <div class="rub">≈ +193 995.60 RUB</div>
+                        <span class="company-tag"><i class="fab fa-yandex"></i> Yandex</span>
+                    </div>
+                    <div class="right">
+                        <div class="profit">+25.05%</div>
+                        <div class="rub">прибыль</div>
+                    </div>
+                </div>
+
+                <!-- Дополнительная запись для наглядности, но оставим минимализм (оригинал просил только пример) -->
+                <div style="margin-top: 16px; background: #151e28; border-radius: 18px; padding: 12px; border: 1px solid #2c3747;">
+                    <div style="display: flex; justify-content: space-between; color:#8195ae; font-size:13px;">
+                        <span>ID ордера: <strong style="color:white;">#REAL-102280</strong></span>
+                        <span>Торговля №: <strong style="color:white;">3812</strong></span>
+                    </div>
+                </div>
+                <!-- кнопка якобы "Кошелек" и т.д. в левой панели не обязательны, но ниже они вынесены в правую часть. 
+                Для полноты добавим еще небольшой набор кнопок под историей, отражающий левую часть "Кнопки" с фото -->
+                <div style="margin-top: 22px;">
+                    <div class="title" style="color:#7f94ae; margin-bottom: 10px;">⚙️ Кнопки фильтров</div>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <span class="filter-chip" style="background:#1b2532;"><i class="fas fa-wallet"></i> Кошелек</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="fas fa-coins"></i> Валюта кошелька</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="fas fa-exchange-alt"></i> Тип сделки</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="fas fa-arrow-right"></i> Направление</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="far fa-clock"></i> Время открытия</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="far fa-clock"></i> Время закрытия</span>
+                        <span class="filter-chip" style="background:#1b2532;"><i class="fas fa-chart-line"></i> Плечо</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- правая панель: индикаторы и детали сделки -->
+            <div class="deal-panel">
+                <!-- Верхняя полоса с кнопками (точно из описания "Кошелек, Валюта кошелька, ...") -->
+                <div class="button-strip">
+                    <span class="filter-chip"><i class="fas fa-wallet"></i> Кошелек</span>
+                    <span class="filter-chip"><i class="fas fa-coins"></i> Валюта кошелька</span>
+                    <span class="filter-chip"><i class="fas fa-tag"></i> Тип сделки</span>
+                    <span class="filter-chip"><i class="fas fa-compass"></i> Направление</span>
+                    <span class="filter-chip"><i class="far fa-calendar-alt"></i> Время открытия</span>
+                    <span class="filter-chip"><i class="far fa-calendar-check"></i> Время закрытия</span>
+                    <span class="filter-chip"><i class="fas fa-expand-alt"></i> Плечо</span>
+                    <span class="filter-chip"><i class="fas fa-dollar-sign"></i> Сумма инвестиций</span>
+                    <span class="filter-chip"><i class="fas fa-ruler-combined"></i> Размер сделки</span>
+                    <span class="filter-chip"><i class="fas fa-chart-bar"></i> Цена открытия</span>
+                    <span class="filter-chip"><i class="fas fa-chart-bar"></i> Цена закрытия</span>
+                    <span class="filter-chip"><i class="fas fa-coins"></i> Чистая прибыль/Убыток</span>
+                    <span class="filter-chip"><i class="fas fa-exchange-alt"></i> В валюте конвертации</span>
+                    <span class="filter-chip"><i class="fas fa-percent"></i> Прибыльность</span>
+                    <span class="filter-chip"><i class="fas fa-hashtag"></i> ID ордера</span>
+                    <span class="filter-chip"><i class="fas fa-hashtag"></i> Торговля №</span>
+                </div>
+
+                <!-- Индикаторы: точная копия данных с фото (REAL-102280, Маржинальная покупка и т.д.) -->
+                <div class="indicators-card">
+                    <div class="card-header">
+                        <div class="title">
+                            <i class="fas fa-chart-pie"></i> Индикаторы · REAL-102280 <span style="color:#7b8da2; font-size:14px; margin-left:auto;">USD</span>
+                        </div>
+                    </div>
+                    <div class="indicator-grid">
+                        <!-- первая строка / левый верх -->
+                        <div class="indicator-item">
+                            <span class="indicator-label">Актив / Тип</span>
+                            <div class="indicator-value"><span style="background:#1f3b5c; padding:4px 12px; border-radius:30px;">Маржинальная</span> Покупка</div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Дата открытия</span>
+                            <div class="indicator-value">06.02.2026 12:37:00</div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Дата закрытия</span>
+                            <div class="indicator-value">09.02.2026 11:12:01</div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Плечо</span>
+                            <div class="indicator-value"><span class="badge-small">x20</span></div>
+                        </div>
+
+                        <!-- вторая линия -->
+                        <div class="indicator-item">
+                            <span class="indicator-label">Сумма инвестиций</span>
+                            <div class="indicator-value">9 998.64 USD</div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Размер сделки</span>
+                            <div class="indicator-value">3 458 YNDX</div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Цена открытия</span>
+                            <div class="indicator-value"><span class="value-accent">4 464.13</span></div>
+                        </div>
+                        <div class="indicator-item">
+                            <span class="indicator-label">Цена закрытия</span>
+                            <div class="indicator-value"><span class="value-accent">4 520.05</span></div>
+                        </div>
+                    </div>
+
+                    <!-- блок с крупной прибылью (чистая прибыль/убыток, в валюте конвертации, валовая...) -->
+                    <div style="padding: 0 24px 24px 24px;">
+                        <div class="profit-block">
+                            <span class="label"><i class="fas fa-chart-line" style="color:#3c84f7;"></i> Чистая прибыль/Убыток</span>
+                            <span class="number green">+2 504.96 USD <span class="rub-secondary">≈ +193 995.60 RUB</span></span>
+                        </div>
+                        <div style="display: flex; gap: 30px; margin-top: 16px; background: #161f2b; border-radius: 16px; padding: 16px 20px;">
+                            <div><span style="color:#7990ad;">Валовая прибыль/Убыток</span> <strong style="color:#e1efff;">2 504.96 USD</strong></div>
+                            <div><span style="color:#7990ad;">Прибыльность</span> <strong class="green">25.05%</strong></div>
+                            <div><span style="color:#7990ad;">ID ордера</span> <strong>#REAL-102280</strong></div>
+                            <div><span style="color:#7990ad;">Торговля №</span> <strong>102280</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- ID ордера / Торговля № (нижняя строка) как в примере "Информация" -->
+                    <div class="id-row">
+                        <span>🆔 ID ордера: <strong>#REAL-102280</strong></span>
+                        <span>🎫 Торговля №: <strong>3617-102280</strong></span>
+                    </div>
+                </div>
+
+                <!-- нижний информационный блок, дублирующий информацию (по желанию, но в оригинале есть "Информация ID ордера Торговля №") -->
+                <div class="info-footer">
+                    <div><i class="fas fa-qrcode"></i> ID ордера: <strong>#REAL-102280</strong></div>
+                    <div><i class="fas fa-tag"></i> Торговля №: <strong>2026/0214-38</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- мелкая строка с валютой и датами, для атмосферы -->
+        <div style="margin-top: 28px; border-top: 1px solid #202a36; padding-top: 16px; display: flex; justify-content: space-between; color: #60758e; font-size: 13px;">
+            <span><i class="far fa-clock"></i> Обновлено: 14 февраля 2026, 15:42</span>
+            <span>🔹 Yandex · Маржинальная сделка · Пример из фото</span>
+        </div>
+    </div>
+</body>
+</html>
